@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-unsafe-webgpu', '--enable-features=WebGPU,Vulkan', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+page.on('pageerror', (e) => console.log('PAGEERR', e.message.slice(0, 300)));
+await page.goto('http://127.0.0.1:5199/?autostart=1&ui=0&view=classic&q=high', { waitUntil: 'load', timeout: 60000 });
+await page.waitForFunction(() => window.__app && window.__app.ready, null, { timeout: 90000 });
+await page.waitForTimeout(5000);
+const sample = async (label, setup) => {
+  if (setup) await page.evaluate(setup);
+  await page.waitForTimeout(5000);
+  const r = await page.evaluate(() => { const i = window.__app.info(); return { fps: i.fps, ms: +i.frameMs.toFixed(1) }; });
+  console.log(label, JSON.stringify(r));
+};
+await sample('baseline 176/4', null);
+await sample('res128/4', () => { window.__app.engine.setVXGIQuality(128, 4); });
+await sample('res128/2', () => { window.__app.engine.setVXGIQuality(128, 2); });
+await sample('res96/2', () => { window.__app.engine.setVXGIQuality(96, 2); });
+await sample('res96/1', () => { window.__app.engine.setVXGIQuality(96, 1); });
+await sample('res96/2 + shadow2048', () => { window.__app.engine.setVXGIQuality(96, 2); window.__app.env.sunLight.shadow.mapSize.set(2048, 2048); window.__app.env.sunLight.shadow.map?.dispose(); window.__app.env.sunLight.shadow.map = null; });
+await sample('res96/2 + pr0.8', () => { window.__app.engine.renderer.setPixelRatio(0.8); window.__app.engine.setSize(window.innerWidth, window.innerHeight); });
+await sample('res96/2 + vxgi off', () => { window.__app.engine.setVXGIQuality(96, 2); window.__app.engine.giPass.debug.value = 3; });
+await browser.close(); process.exit(0);

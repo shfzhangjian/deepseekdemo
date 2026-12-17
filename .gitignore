@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+.vitecache/
+
+# build artefacts (the deployable build lives in docs/)
+dist/
+*.log
+
+# local QA output & dev scratch
+shots/
+scratch/
+probe/
+
+# agent / editor noise
+.workbuddy-ai/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# reference material that is not needed to run the project
+references/webgpu_*.html
+references/commons.json

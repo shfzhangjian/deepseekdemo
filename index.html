@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10161b" />
+  <title>鎌倉高校前 1号踏切 — Golden Hour Walk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23164f3b'/%3E%3Cpath d='M8 44h48v8H8z' fill='%23f2b21b'/%3E%3Ccircle cx='32' cy='24' r='12' fill='%23f0e2bd'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene" aria-label="鎌倉高校前1号踏切 3D 场景"></canvas>
+
+  <!-- Loading / start curtain -->
+  <div id="curtain" class="curtain">
+    <div class="curtain__grain"></div>
+    <div class="curtain__inner">
+      <div class="curtain__kicker">
+        <span class="dot"></span>
+        <span>KAMAKURAKOKOMAE · ENODEN · SHICHIRIGAHAMA</span>
+      </div>
+      <h1 class="curtain__title">
+        <span class="jp">鎌倉高校前</span>
+        <span class="num">1号踏切</span>
+      </h1>
+      <p class="curtain__sub">神奈川県鎌倉市 · 江ノ島電鉄 · 国道134号 · 相模湾</p>
+      <p class="curtain__lead" id="curtainLead">正在铺设道砟、架设接触网，等待黄金时刻的光线……</p>
+
+      <div class="curtain__progress" id="curtainProgress">
+        <div class="bar"><i id="progressBar"></i></div>
+        <ul class="steps" id="progressSteps">
+          <li data-step="0">生成潮风侵蚀的材质纹理</li>
+          <li data-step="1">构建天空、相模湾与江之岛</li>
+          <li data-step="2">铺设坡道、铁轨、国道与海岸</li>
+          <li data-step="3">安装道口设备、江之电与接触网</li>
+          <li data-step="4">点亮 VXGI 间接光与 HDR 管线</li>
+        </ul>
+      </div>
+
+      <div class="curtain__enter" id="curtainEnter" hidden>
+        <button id="startBtn" class="btn btn--primary" type="button">
+          <span>开始步行</span>
+          <small>ENTER · 点击后锁定鼠标</small>
+        </button>
+        <div class="quickviews" id="quickviews">
+          <button type="button" data-view="classic">坂上经典机位</button>
+          <button type="button" data-view="crossing">道口近景</button>
+          <button type="button" data-view="signal">警报机</button>
+          <button type="button" data-view="seaside">海侧回望</button>
+          <button type="button" data-view="beach">七里滨沙滩</button>
+        </div>
+      </div>
+
+      <div class="curtain__meta">
+        <div><b>WASD</b> 步行</div>
+        <div><b>鼠标</b> 视角</div>
+        <div><b>Shift</b> 奔跑</div>
+        <div><b>C</b> 蹲下</div>
+        <div><b>T</b> 召唤江之电</div>
+        <div><b>E</b> 自动曝光</div>
+        <div><b>1–6</b> 机位</div>
+        <div><b>H</b> 隐藏界面</div>
+      </div>
+      <div class="curtain__tech" id="curtainTech">WebGPU · HDR · VXGI · TSL</div>
+    </div>
+  </div>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hud" hidden>
+    <header class="hud__top">
+      <div class="loc">
+        <div class="loc__line"></div>
+        <div>
+          <div class="loc__jp">鎌倉高校前 1号踏切</div>
+          <div class="loc__en">KAMAKURAKOKOMAE CROSSING · KAMAKURA, KANAGAWA</div>
+        </div>
+      </div>
+      <div class="status">
+        <div class="status__row"><span class="k">LIGHT</span><span class="v">GOLDEN HOUR · 17:42</span></div>
+        <div class="status__row"><span class="k">CROSSING</span><span class="v" id="hudCrossing">—</span></div>
+        <div class="status__row"><span class="k">ENODEN 2001F</span><span class="v" id="hudTrain">—</span></div>
+        <div class="status__row"><span class="k">EXPOSURE</span><span class="v" id="hudExposure">—</span></div>
+        <div class="status__row"><span class="k">RENDER</span><span class="v" id="hudRender">—</span></div>
+      </div>
+    </header>
+
+    <div class="hud__reticle" id="reticle"></div>
+
+    <div class="hud__toast" id="toast"></div>
+
+    <footer class="hud__bottom">
+      <div class="hints">
+        <span><b>WASD</b> 步行</span>
+        <span><b>Shift</b> 奔跑</span>
+        <span><b>鼠标</b> 环顾</span>
+        <span><b>T</b> 江之电</span>
+        <span><b>E</b> 自动曝光</span>
+        <span><b>R</b> 回到坂上</span>
+        <span><b>H</b> 隐藏界面</span>
+      </div>
+      <div class="paused" id="pausedHint">点击画面继续步行 · ESC 释放鼠标</div>
+      <div class="compass"><span id="compassNeedle">S</span><i></i></div>
+    </footer>
+  </div>
+
+  <div id="fatal" class="fatal" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
